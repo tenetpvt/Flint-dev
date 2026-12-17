@@ -15,10 +15,14 @@ import {
 } from './mockData';
 
 let rawApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
-// In local dev without explicit remote env var, default to '/api' so Vite proxy routes to 127.0.0.1:8000
-const baseURL = rawApiUrl
-  ? (rawApiUrl.endsWith('/api') ? rawApiUrl.replace(/\/+$/, '') : `${rawApiUrl.replace(/\/+$/, '')}/api`)
-  : '/api';
+const isLocalApiTarget = !rawApiUrl || rawApiUrl.includes('localhost') || rawApiUrl.includes('127.0.0.1');
+// In local Vite dev, prefer the same-origin '/api' proxy when VITE_API_URL targets localhost/127.0.0.1
+// so 127.0.0.1 vs localhost origins never trigger CORS preflight failures.
+const baseURL = (import.meta.env.DEV && isLocalApiTarget)
+  ? '/api'
+  : rawApiUrl
+    ? (rawApiUrl.endsWith('/api') ? rawApiUrl.replace(/\/+$/, '') : `${rawApiUrl.replace(/\/+$/, '')}/api`)
+    : '/api';
 
 export const api = axios.create({
   baseURL,
@@ -94,9 +98,9 @@ function getMockResponse(url: string = '', method: string = 'get') {
   if (cleanUrl.includes('/vlm/info')) {
     return {
       provider: 'gemini',
-      active_model: 'gemini-1.5-flash',
+      active_model: 'gemini-3.5-flash-lite',
       has_api_key: true,
-      supported_cloud_models: ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-1.5-pro'],
+      supported_cloud_models: ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash'],
       future_private_vlm_target: 'qwen2.5vl:3b',
     };
   }

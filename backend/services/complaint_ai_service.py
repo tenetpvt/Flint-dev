@@ -9,8 +9,8 @@ load_dotenv()
 
 logger = logging.getLogger("flint.complaint_ai")
 
-DEFAULT_MODEL = "gemini-3.5-flash"
-FALLBACK_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+FALLBACK_MODEL = "gemini-flash-lite-latest"
 
 DRAFT_SYSTEM_PROMPT = """
 You are FLINT Urban Intelligence AI, an expert civil infrastructure administrative drafting system for Indian Municipalities and State Public Works Departments (PWD).
@@ -72,7 +72,8 @@ Draft an official municipal complaint dossier for this detected road anomaly:
         ],
         "generationConfig": {
             "temperature": 0.2,
-            "maxOutputTokens": 1000
+            "maxOutputTokens": 2048,
+            "responseMimeType": "application/json"
         }
     }
 

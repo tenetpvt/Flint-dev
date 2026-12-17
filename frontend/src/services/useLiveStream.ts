@@ -65,7 +65,9 @@ export function useLiveStream() {
       return () => clearInterval(ticker);
     }
 
-    const effectiveApiUrl = (rawApiUrl || 'http://localhost:8000').replace(/\/+$/, '');
+    const effectiveApiUrl = (import.meta.env.DEV && !hasRemoteBackend)
+      ? ''
+      : (rawApiUrl || 'http://localhost:8000').replace(/\/+$/, '');
     const streamUrl = effectiveApiUrl.endsWith('/api')
       ? `${effectiveApiUrl}/simulation/stream`
       : `${effectiveApiUrl}/api/simulation/stream`;
