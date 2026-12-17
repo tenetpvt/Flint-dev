@@ -35,7 +35,7 @@ import {
   type UnitRatesConfig,
 } from '../services/costEstimation';
 import { fetchRoutes } from '../services/routes';
-import { MAP_STYLE, DARK_MAP_STYLE, RAIPUR_CENTER } from '../utils/mapStyle';
+import { MAP_STYLE, RAIPUR_CENTER, applyMapTheme } from '../utils/mapStyle';
 import { UnitRatesModal } from '../components/cost/UnitRatesModal';
 import { WorkOrderModal, type WorkOrderData } from '../components/ui/WorkOrderModal';
 import { LoadingState } from '../components/ui/LoadingState';
@@ -142,13 +142,14 @@ export function CostBudget() {
 
     const map = new MapLibreMap({
       container: mapContainerRef.current,
-      style: theme === 'light' ? MAP_STYLE : DARK_MAP_STYLE,
+      style: MAP_STYLE as any,
       center: RAIPUR_CENTER,
       zoom: 12,
       attributionControl: false,
     });
 
     map.on('load', () => {
+      applyMapTheme(map, 'default', theme);
       map.addSource('route-corridor', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
@@ -175,6 +176,7 @@ export function CostBudget() {
           'line-opacity': 0.85,
         },
       });
+      map.triggerRepaint();
     });
 
     mapRef.current = map;
@@ -185,6 +187,12 @@ export function CostBudget() {
         mapRef.current = null;
       }
     };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    applyMapTheme(map, 'default', theme);
   }, [theme]);
 
   // Sync corridor and defect markers

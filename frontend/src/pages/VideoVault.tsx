@@ -6,7 +6,7 @@ import { MOCK_ALERTS, MOCK_ROUTES } from '../services/mockData';
 import { WorkOrderModal, type WorkOrderData } from '../components/ui/WorkOrderModal';
 import { VlmAuditModal } from '../components/ui/VlmAuditModal';
 import { getEvidenceUrl } from '../utils/evidence';
-import { DARK_MAP_STYLE, MAP_STYLE } from '../utils/mapStyle';
+import { MAP_STYLE, applyMapTheme } from '../utils/mapStyle';
 import { useTheme } from '../context/ThemeContext';
 import { getNormalizedSeverity, type SeverityMeta } from '../utils/severity';
 import { Button } from '../components/ui/Button';
@@ -333,7 +333,7 @@ export function VideoVault() {
     try {
       const map = new MapLibreMap({
         container: mapContainerRef.current,
-        style: theme === 'light' ? MAP_STYLE : DARK_MAP_STYLE,
+        style: MAP_STYLE as any,
         center: [81.65, 21.2],
         zoom: 12,
         attributionControl: false,
@@ -343,6 +343,7 @@ export function VideoVault() {
 
       map.on('load', () => {
         setIsMapReady(true);
+        applyMapTheme(map, 'default', theme);
 
         if (RAW_ROUTE_COORDS.length > 1) {
           map.addSource('route-corridor', {
@@ -372,6 +373,7 @@ export function VideoVault() {
           const bounds = new LngLatBounds();
           RAW_ROUTE_COORDS.forEach((coord) => bounds.extend(coord));
           map.fitBounds(bounds, { padding: 25, duration: 0 });
+          map.triggerRepaint();
         }
       });
 
@@ -385,8 +387,14 @@ export function VideoVault() {
         mapRef.current.remove();
         mapRef.current = null;
       }
+      setIsMapReady(false);
     };
-  }, [theme]);
+  }, []);
+
+  useEffect(() => {
+    if (!mapRef.current || !isMapReady) return;
+    applyMapTheme(mapRef.current, 'default', theme);
+  }, [theme, isMapReady]);
 
   // Sync Bus Marker on Map
   useEffect(() => {
